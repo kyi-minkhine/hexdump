@@ -16,7 +16,7 @@
 
 void printHelp(char* bin) {
     fprintf(stderr, "Usage:\n");
-    fprintf(stderr, "  %s [-l | -o | -f] <file>\n", bin);
+    fprintf(stderr, "  %s [-l|-o|-f] [-b|-x|-c] <file>\n", bin);
 }
 
 int main(int argc, char* argv[]) {
@@ -25,13 +25,28 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    DumpMode mode = DUMP_OFFSET;
+    DumpMode mode = MODE_OFFSET;
+    DumpFormat format = FORMAT_HEX;
     int opt;
 
-    while ((opt = getopt(argc, argv, "lof")) != -1) {
-        mode = getMode(opt);
+    while ((opt = getopt(argc, argv, "lofbxc")) != -1) {
+        switch (opt) {
+            case 'l':
+            case 'o':
+            case 'f':
+                mode = getMode(opt);
+                break;
+            case 'b':
+            case 'x':
+            case 'c':
+                format = getFormat(opt);
+                break;
+            default:
+                printHelp(argv[0]);
+                return 1;
+        }
 
-        if (mode == DUMP_NOT_EXIST) {
+        if (mode == MODE_NOT_EXIST || format == FORMAT_NOT_EXIST) {
             printHelp(argv[0]);
             return 1;
         }
@@ -48,7 +63,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    dump(f, mode);
+    dump(f, mode, format);
 
     fclose(f);
 
